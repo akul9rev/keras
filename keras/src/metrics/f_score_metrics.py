@@ -1,7 +1,6 @@
 from keras.src import backend
 from keras.src import initializers
 from keras.src.api_export import keras_export
-from keras.src.backend import config
 from keras.src.metrics.metric import Metric
 
 
@@ -206,13 +205,13 @@ class FBetaScore(Metric):
         )
 
     def result(self):
-        precision = backend.ops.numpy.divide(
+        precision = backend.ops.numpy.divide_no_nan(
             self.true_positives,
-            self.true_positives + self.false_positives + config.epsilon(),
+            self.true_positives + self.false_positives,
         )
-        recall = backend.ops.numpy.divide(
+        recall = backend.ops.numpy.divide_no_nan(
             self.true_positives,
-            self.true_positives + self.false_negatives + config.epsilon(),
+            self.true_positives + self.false_negatives,
         )
 
         precision = backend.ops.convert_to_tensor(precision, dtype=self.dtype)
@@ -220,14 +219,13 @@ class FBetaScore(Metric):
 
         mul_value = precision * recall
         add_value = ((self.beta**2) * precision) + recall
-        mean = backend.ops.numpy.divide(mul_value, add_value + config.epsilon())
+        mean = backend.ops.numpy.divide_no_nan(mul_value, add_value)
         f1_score = mean * (1 + (self.beta**2))
 
         if self.average == "weighted":
-            weights = backend.ops.numpy.divide(
+            weights = backend.ops.numpy.divide_no_nan(
                 self.intermediate_weights,
-                backend.ops.numpy.sum(self.intermediate_weights)
-                + config.epsilon(),
+                backend.ops.numpy.sum(self.intermediate_weights),
             )
             f1_score = backend.ops.numpy.sum(f1_score * weights)
 
