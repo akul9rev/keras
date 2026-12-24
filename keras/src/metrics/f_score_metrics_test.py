@@ -6,6 +6,17 @@ from keras.src.metrics import f_score_metrics
 
 
 class FBetaScoreTest(testing.TestCase):
+    def test_small_sample_weights(self):
+        labels = np.eye(2, dtype="float32")
+        for average in (None, "micro", "macro", "weighted"):
+            metric = f_score_metrics.FBetaScore(average=average, beta=2.0)
+            metric.update_state(labels, labels, np.array([1e-10, 1e-10]))
+            expected = np.ones(2) if average is None else 1.0
+            self.assertAllClose(metric.result(), expected)
+            metric.reset_state()
+            metric.update_state(labels, labels, np.zeros(2))
+            self.assertAllClose(metric.result(), expected * 0)
+
     def _run_test(
         self,
         y_true,
